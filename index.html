@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nubra GTM Strategy Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: linear-gradient(to right, #f0f4f8, #e0ebf8);
+      --sidebar: #1F4E79;
+      --btn: #2E75B6;
+      --btn-hover: #70AD47;
+      --text: #000;
+      --card-bg: #2E75B6;
+      --content-bg: rgba(255, 255, 255, 0.95);
+    }
+    body.dark {
+      --bg: linear-gradient(to right, #1e1e1e, #333);
+      --sidebar: #111;
+      --btn: #444;
+      --btn-hover: #70AD47;
+      --text: #eee;
+      --card-bg: #555;
+      --content-bg: rgba(20,20,20,0.95);
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      display: flex;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      color: white;
+      padding: 20px;
+      height: 100vh;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.2);
+    }
+    .sidebar h2 { font-size: 18px; margin-bottom: 15px; }
+    .sidebar button {
+      width: 100%; padding: 10px; margin: 5px 0;
+      background: var(--btn); border: none; color: white;
+      cursor: pointer; text-align: left; border-radius: 5px;
+      transition: 0.3s;
+    }
+    .sidebar button:hover { background: var(--btn-hover); }
+    .content {
+      flex: 1; padding: 30px; overflow-y: auto;
+      background: var(--content-bg); border-radius: 10px;
+      margin: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    h1 { color: var(--btn); }
+    h2 { color: var(--btn-hover); }
+    p { line-height: 1.6; }
+    table { border-collapse: collapse; width: 100%; margin: 15px 0; border-radius: 5px; overflow: hidden; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+    th { background: var(--btn); color: white; }
+    a { color: var(--btn); text-decoration: none; font-weight: bold; }
+    a:hover { color: var(--btn-hover); }
+    .kpi-container { display: flex; gap: 15px; flex-wrap: wrap; margin: 20px 0; }
+    .kpi-card {
+      background: var(--card-bg); color: white;
+      flex: 1; min-width: 120px; padding: 20px;
+      border-radius: 10px; text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .kpi-card h3 { margin: 0; font-size: 26px; }
+    #growthSlider { width: 100%; margin: 15px 0; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Nubra GTM</h2>
+    <button onclick="showSection('about')">About Nubra</button>
+    <button onclick="showSection('summary')">Executive Summary</button>
+    <button onclick="showSection('market')">Market Sizing</button>
+    <button onclick="showSection('gtm')">GTM Strategy</button>
+    <button onclick="showSection('roadmap')">1-Year Roadmap</button>
+    <button onclick="showSection('growth')">Growth Simulation</button>
+    <button onclick="showSection('analysis')">Outcome Analysis</button>
+    <button onclick="showSection('metrics')">Key Metrics</button>
+    <button onclick="showSection('recommend')">Recommendations</button>
+    <button onclick="toggleTheme()">🌗 Toggle Theme</button>
+  </div>
+
+  <div class="content" id="content">
+    <h1>Welcome to Nubra GTM Dashboard</h1>
+    <p>Select a section from the left to explore the Go-to-Market Strategy.</p>
+  </div>
+
+<script>
+function toggleTheme(){ document.body.classList.toggle("dark"); }
+
+function animateCounter(el, target){
+  let count=0, step=Math.ceil(target/100);
+  let interval=setInterval(()=>{
+    count+=step;
+    if(count>=target){ count=target; clearInterval(interval); }
+    el.innerText = count.toLocaleString();
+  }, 20);
+}
+
+function showSection(section){
+  const content=document.getElementById('content');
+  content.innerHTML='';
+
+  if(section==='about'){
+    content.innerHTML=`<h1>About Nubra</h1>
+    <p><b>Nubra</b> is an <b>all-in-one trading platform</b> built for all types of traders.</p>
+    <ul>
+      <li>Advanced Option Chain</li>
+      <li>Multi-leg Strategy Builder</li>
+      <li>Live Market Scanners</li>
+      <li>Institutional-grade Charts</li>
+      <li>In-depth Research (Technicals → Fundamentals)</li>
+    </ul>
+    <p>Designed for <b>institutional-grade performance</b> with APIs, integrations, and automation.</p>
+    <p>Official website: <a href='https://nubra.io' target='_blank'>https://nubra.io</a></p>`;
+  }
+  else if(section==='summary'){
+    content.innerHTML=`<h1>Executive Summary</h1>
+    <p>Nubra aims to onboard engineers across India into the trading ecosystem. Year 1 target: 50,000 onboarded engineers.</p>
+    <div class='kpi-container'>
+      <div class='kpi-card'><h3 id='kpi-total'>0</h3><p>Total Engineers</p></div>
+      <div class='kpi-card'><h3 id='kpi-tam'>0</h3><p>Interested (TAM)</p></div>
+      <div class='kpi-card'><h3 id='kpi-sam'>0</h3><p>Serviceable (SAM)</p></div>
+      <div class='kpi-card'><h3 id='kpi-som'>0</h3><p>Year1 Target</p></div>
+    </div>`;
+    animateCounter(document.getElementById('kpi-total'),6000000);
+    animateCounter(document.getElementById('kpi-tam'),1200000);
+    animateCounter(document.getElementById('kpi-sam'),700000);
+    animateCounter(document.getElementById('kpi-som'),50000);
+  }
+  else if(section==='market'){
+    content.innerHTML=`<h1>Market Sizing</h1><div id="marketChart"></div>`;
+    Plotly.newPlot('marketChart',[{
+      type:'funnel',
+      y:["Total Engineers","Interested","Serviceable","Target (50k)"],
+      x:[6000000,1200000,700000,50000],
+      marker:{color:["#1F4E79","#2E75B6","#70AD47","#FFC000"]}
+    }]);
+  }
+  else if(section==='gtm'){
+    content.innerHTML=`<h1>GTM Strategy</h1>
+    <ul>
+      <li>Campus Engagement: Hackathons, clubs, contests</li>
+      <li>Engineer Communities: LinkedIn, Discord</li>
+      <li>Upskilling Bundles: Courses + trade credits</li>
+      <li>Employer Tie-ups: Financial literacy programs</li>
+      <li>Referral Programs: Peer-to-peer credibility</li>
+    </ul>`;
+  }
+else if(section==='roadmap'){
+    content.innerHTML=`<h1>1-Year Roadmap</h1>
+        <div class='kpi-container'>
+            <div class='kpi-card'><h3 id='q1-val'>0</h3><p>Q1 Target: 2k</p></div>
+            <div class='kpi-card'><h3 id='q2-val'>0</h3><p>Q2 Target: 10k</p></div>
+            <div class='kpi-card'><h3 id='q3-val'>0</h3><p>Q3 Target: 25k</p></div>
+            <div class='kpi-card'><h3 id='q4-val'>0</h3><p>Q4 Target: 50k</p></div>
+        </div>
+        <div id="roadmapChart"></div>`;
+
+    const quarters = ["Q1","Q2","Q3","Q4"];
+    const targets = [2000,10000,25000,50000];
+    const milestones = ["Hackathons Launch","Referral Program Start","Upskilling Bundle","Final Push"];
+
+    // Animate KPI counters
+    quarters.forEach((q,i)=>animateCounter(document.getElementById(`q${i+1}-val`),targets[i]));
+
+    // Plotly chart with milestone annotations
+    const layout = {
+        title:"Quarterly Onboarding Progress",
+        xaxis:{title:"Quarter"},
+        yaxis:{title:"Engineers Onboarded"},
+        annotations: milestones.map((m,i)=>({
+            x: quarters[i],
+            y: targets[i],
+            text: m,
+            showarrow: true,
+            arrowhead: 4,
+            ax: 0,
+            ay: -30,
+            font: {color: "#1F4E79", size:12}
+        }))
+    };
+
+    Plotly.newPlot("roadmapChart",[{
+        x:quarters,
+        y:targets,
+        type:"bar",
+        marker:{color:"#2E75B6"},
+        name:"Target Engineers"
+    }], layout);
+}
+
+  else if(section==='growth'){
+    content.innerHTML=`<h1>Growth Simulation</h1>
+      <p>Slide to simulate engineer adoption month by month:</p>
+      <input type="range" min="1" max="12" value="1" id="growthSlider">
+      <div id="growthChart"></div>`;
+    
+    const months=[...Array(12).keys()].map(i=>i+1);
+    const adoptionBase=[2000,5000,9000,15000,20000,25000,30000,35000,40000,45000,48000,50000];
+    const adoptionBest=[3000,7000,12000,20000,28000,35000,42000,46000,48000,50000,52000,55000];
+    const adoptionWorst=[1000,3000,5000,8000,12000,15000,18000,22000,25000,28000,30000,32000];
+    
+    function updateGrowth(val){
+      Plotly.newPlot('growthChart',[
+        {x:months.slice(0,val), y:adoptionBase.slice(0,val), type:'scatter', mode:'lines+markers', name:'Base Case', line:{color:'#2E75B6'}},
+        {x:months.slice(0,val), y:adoptionBest.slice(0,val), type:'scatter', mode:'lines+markers', name:'Best Case', line:{color:'#70AD47'}},
+        {x:months.slice(0,val), y:adoptionWorst.slice(0,val), type:'scatter', mode:'lines+markers', name:'Worst Case', line:{color:'#FFC000'}}
+      ],{
+        title:'Engineer Adoption Over Months',
+        xaxis:{title:'Month'},
+        yaxis:{title:'Onboarded Engineers'}
+      });
+    }
+
+    document.getElementById('growthSlider').oninput = (e)=>updateGrowth(e.target.value);
+    updateGrowth(1);
+  }
+  else if(section==='analysis'){
+    content.innerHTML=`<h1>Outcome Analysis</h1>
+    <ul>
+      <li>Cohort Analysis: Track retention by acquisition month</li>
+      <li>Funnel: Awareness → Signup → First trade → Repeat</li>
+      <li>CAC vs LTV: Profitability check</li>
+      <li>NPS Surveys: Satisfaction measurement</li>
+    </ul>`;
+  }
+  else if(section==='metrics'){
+    content.innerHTML=`<h1>Key Metrics</h1>
+    <div class='kpi-container'>
+        <div class='kpi-card'><h3 id='metric-acq'>0</h3><p>Acquisition (# onboarded)</p></div>
+        <div class='kpi-card'><h3 id='metric-act'>0</h3><p>Activation (% first trade)</p></div>
+        <div class='kpi-card'><h3 id='metric-eng'>0</h3><p>Engagement (Active Traders)</p></div>
+        <div class='kpi-card'><h3 id='metric-rev'>0</h3><p>Revenue (ARPU)</p></div>
+        <div class='kpi-card'><h3 id='metric-sat'>0</h3><p>Satisfaction (NPS)</p></div>
+    </div>
+    <div id='metricsChart'></div>`;
+
+    // Animate KPI numbers
+    animateCounter(document.getElementById('metric-acq'), 50000);
+    animateCounter(document.getElementById('metric-act'), 65); // 65%
+    animateCounter(document.getElementById('metric-eng'), 30000);
+    animateCounter(document.getElementById('metric-rev'), 1200); // in INR
+    animateCounter(document.getElementById('metric-sat'), 72); // NPS score
+
+    // Plotly trend chart
+    const months=[...Array(12).keys()].map(i=>i+1);
+    const acquisition=[5000,8000,12000,15000,18000,21000,25000,30000,35000,40000,45000,50000];
+    const activation=[10,15,20,30,40,45,50,55,60,62,64,65];
+    const engagement=[2000,4000,7000,10000,14000,18000,22000,26000,28000,29000,29500,30000];
+
+    Plotly.newPlot('metricsChart',[
+        {x:months, y:acquisition, type:'scatter', mode:'lines+markers', name:'Acquisition', line:{color:'#2E75B6'}},
+        {x:months, y:activation, type:'scatter', mode:'lines+markers', name:'Activation', line:{color:'#70AD47'}},
+        {x:months, y:engagement, type:'scatter', mode:'lines+markers', name:'Engagement', line:{color:'#FFC000'}}
+    ],{
+        title:'Key Metrics Trends Over 12 Months',
+        xaxis:{title:'Month'},
+        yaxis:{title:'Value'}
+    });
+}
+
+  else if(section==='recommend'){
+    content.innerHTML=`<h1>Recommendations</h1>
+    <ul>
+      <li>Prioritize Tier-1 engineers for early adoption</li>
+      <li>Leverage employer partnerships for scale</li>
+      <li>Invest in API/Algo trading features</li>
+      <li>Double down on referrals post-Q2</li>
+    </ul>`;
+  }
+}
+</script>
+</body>
+</html>
